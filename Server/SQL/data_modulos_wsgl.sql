@@ -13,4 +13,5 @@ INSERT IGNORE INTO _Mod_WSGL_Modulos (modulo_nome, modulo_titulo, versao, situac
 ("WSCore_WebChat","WebChat","1.1.0","disponivel",NOW(),1,0),
 ("WSCore_ServerControl","Server Control","1.1.0","disponivel",NOW(),1,0),
 ("WSCore_CofreSenhas","Cofre de Senhas","1.1.0","disponivel",NOW(),1,0),
+("WSCore_Proxmox","Proxmox","1.2.0","disponivel",NOW(),1,0),
 ("WSCore_M365-Integrador","M365 Integrador","1.1.0","disponivel",NOW(),1,0);
