@@ -20,6 +20,17 @@ export function ResolverArquivoWeb(pastaBase: string, relativo: unknown): string
     return alvo.indexOf(base + pathLib.sep) === 0 ? alvo : null;
 }
 
+/**
+ * Pasta dos arquivos web. Caminho relativo vale a partir do diretório de execução; se lá não
+ * existir (ModuleManager roda o módulo na pasta da versão, com o código em dist/), usa a pasta
+ * ao lado do código compilado (`dist/Server/Views/_web`). Mesmo critério do WebServer.
+ */
+export function ResolverPastaWeb(configurada: string, dirCodigo: string = __dirname): string {
+    if (pathLib.isAbsolute(configurada)) return configurada;
+    const candidatos = [pathLib.resolve(configurada), pathLib.resolve(dirCodigo, "../../Views/_web")];
+    return candidatos.find((p) => fs.existsSync(p) && fs.statSync(p).isDirectory()) ?? candidatos[0];
+}
+
 
 
 export class Socket_WebFiles {
@@ -58,11 +69,15 @@ export class Socket_WebFiles {
             let pedido: unknown;
             try { pedido = JSON.parse(dadosRetorno.dados); } catch { callback({ status: "Erro", mensagem: "Payload inválido" }); return; }
             const relativo = typeof pedido === "object" && pedido !== null ? (pedido as { path?: unknown }).path : undefined;
-            const alvo = ResolverArquivoWeb(PASTA_ARQUIVOS_HTML, relativo);
+            const alvo = ResolverArquivoWeb(ResolverPastaWeb(PASTA_ARQUIVOS_HTML), relativo);
             if (!alvo) { this._Logger.Error("[WebFiles] caminho recusado", String(relativo)); callback({ status: "Erro", mensagem: "Arquivo não permitido" }); return; }
             if (fs.existsSync(alvo) && fs.statSync(alvo).isFile()) {
                 callback({ status: "OK", arquivo: fs.readFileSync(alvo).toString() });
+                return;
             }
+            // Sempre responde: sem callback o navegador fica com a requisição pendente para sempre.
+            this._Logger.Error("[WebFiles] arquivo não encontrado", alvo);
+            callback({ status: "Erro", mensagem: "Arquivo não encontrado" });
         })
     }
 }
